@@ -1,0 +1,124 @@
+<title>Seguimiento automático Anaxágoras 41</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* Layout: diagrama de flujo con rombos Sí/No (mermaid) sobre lámina clara fija; abajo reglas y preguntas */
+:root{
+  --bg:#f3f6f6; --card:#ffffff; --fg:#17292b; --muted:#5b6f71; --line:#d5e0e0;
+  --teal:#1f7a78; --teal-soft:#dcefee; --stop:#8a4b4b; --sheet:#ffffff;
+  --display:"Outfit",system-ui,sans-serif; --body:"Source Sans 3",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a1b; --card:#162526; --fg:#e4eeee; --muted:#9db1b2; --line:#2a3d3e;
+  --teal:#5cc2bf; --teal-soft:#173a39; --stop:#e29a9a; --sheet:#f7fafa; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a1b; --card:#162526; --fg:#e4eeee; --muted:#9db1b2; --line:#2a3d3e;
+  --teal:#5cc2bf; --teal-soft:#173a39; --stop:#e29a9a; --sheet:#f7fafa; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:1200px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--display);font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:18px;margin:0}
+.lead{color:var(--muted);max-width:64ch;margin:6px 0 0}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--muted)}
+.leyenda span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:16px;height:12px;border-radius:3px;border:1.5px solid}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sheet pre.mermaid{margin:0;min-width:760px;display:flex;justify-content:center;background:transparent}
+.hint{font-size:13px;color:var(--muted);margin:-12px 0 0}
+.extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.box ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px}
+.box.nunca{border-color:var(--stop)}
+.pregunta{background:var(--teal-soft);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.pregunta ul{margin:0;padding-left:20px}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Seguimiento automático de prospectos</h1>
+    <p class="lead">En cada pregunta el camino se abre en dos: si la persona responde, avanza hacia la reserva; si no responde, el bot le da seguimiento solo y, si sigue sin contestar, se detiene.</p>
+  </header>
+
+  <div class="leyenda">
+    <span><i class="sw" style="background:#dcefee;border-color:#1f7a78"></i>Mensaje normal (gratis, dentro de 24 h)</span>
+    <span><i class="sw" style="background:#f7ecd2;border-color:#a06d0c"></i>Plantilla de Meta (costo pequeño)</span>
+    <span><i class="sw" style="background:#f4e3e3;border-color:#8a4b4b"></i>Se detiene</span>
+    <span><i class="sw" style="background:#e1f1e3;border-color:#2f7a3a"></i>Reserva lista</span>
+  </div>
+
+  <div class="sheet">
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Source Sans 3, system-ui, sans-serif","fontSize":"15px","primaryColor":"#ffffff","primaryTextColor":"#17292b","primaryBorderColor":"#9fb5b5","lineColor":"#6b8384","edgeLabelBackground":"#ffffff","tertiaryColor":"#ffffff"}}}%%
+flowchart TD
+  A(["Llega un prospecto"]) --> B{"¿Dio sus fechas?"}
+
+  B -- "Sí" --> C["El bot cotiza:<br/>loft, precio y disponibilidad"]
+  B -- "No contesta" --> B1["23 h · Recordatorio<br/>¿Para qué fechas te gustaría hospedarte?"]
+  B1 --> B2["Día 2 y día 5 · Plantilla<br/>¿Sigue vigente tu interés?"]
+  B2 --> B3{"¿Contestó?"}
+  B3 -- "Sí" --> C
+  B3 -- "No" --> B4["Fin · Queda como<br/>sin respuesta"]
+
+  C --> D{"¿Quiere reservar?"}
+  D -- "No me interesa" --> N["Se cierra<br/>ya no se le escribe"]
+  D -- "No contesta" --> D1["23 h · Recordatorio<br/>¿Pudiste revisar la cotización?"]
+  D1 --> D2["Día 2 y día 5 · Plantilla<br/>¿Te ayudamos a apartar tus fechas?"]
+  D2 --> D3{"¿Contestó?"}
+  D3 -- "Sí" --> D
+  D3 -- "No" --> D4["Fin · Aparece en el<br/>reporte diario de Alexis"]
+  D -- "Sí" --> E{"¿Mandó el depósito?"}
+
+  E -- "Sí" --> R(["Reservado ✓<br/>se para el seguimiento"])
+  E -- "No" --> E1["23 h · Recordatorio<br/>Falta el depósito, ¿te paso los datos?"]
+  E1 --> E2["Día 2 · Plantilla<br/>Recordatorio del depósito"]
+  E2 --> E3{"¿Lo mandó?"}
+  E3 -- "Sí" --> R
+  E3 -- "No" --> E4["Fin · Lo toma Alexis<br/>sin más mensajes automáticos"]
+
+  classDef libre fill:#dcefee,stroke:#1f7a78,color:#123f3e
+  classDef plant fill:#f7ecd2,stroke:#a06d0c,color:#4a3305
+  classDef stop fill:#f4e3e3,stroke:#8a4b4b,color:#4d2424
+  classDef ok fill:#e1f1e3,stroke:#2f7a3a,color:#173d1c
+  classDef q fill:#ffffff,stroke:#1f7a78,stroke-width:2px,color:#123f3e
+  classDef base fill:#17292b,stroke:#17292b,color:#ffffff
+  class B1,D1,E1 libre
+  class B2,D2,E2 plant
+  class B4,D4,E4,N stop
+  class R ok
+  class B,B3,D,D3,E,E3 q
+  class A,C base
+</pre>
+  </div>
+  <p class="hint">En el cel desliza el diagrama hacia los lados para verlo completo.</p>
+
+  <section class="extra">
+    <div class="box nunca">
+      <h2>A quién nunca le escribe</h2>
+      <ul>
+        <li>Si tú ya tomaste la conversación</li>
+        <li>Si dijo que no le interesa</li>
+        <li>Si ya reservó o pagó</li>
+        <li>A los números de administración</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>Reporte diario · 9:00 am</h2>
+      <ul>
+        <li>Prospectos nuevos de las últimas 24 h</li>
+        <li>Cotizados sin cerrar</li>
+        <li>Quién espera respuesta tuya</li>
+        <li>Visitas del día</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="pregunta">
+    <h2>¿Qué cambiarías?</h2>
+    <ul>
+      <li>¿Los tiempos (23 h, día 2, día 5) te parecen bien?</li>
+      <li>¿Cambiarías algún texto?</li>
+      <li>¿Falta algún camino? Por ejemplo, cuando no hay disponibilidad en sus fechas.</li>
+    </ul>
+  </section>
+</div>

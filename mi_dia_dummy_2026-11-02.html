@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anaxágoras · Mi día (dummy)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<style>
+  :root{--navy:#1F2933;--azul:#0F766E;--amar:#FCD34D;--bg:#F4F6F5;--line:#DDE3E1;--gris:#5F6B6A;--good:#16834a;--bad:#c0392b;--warn:#b7791f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Montserrat,system-ui,sans-serif;background:var(--bg);color:var(--navy);padding:14px 12px 70px;max-width:520px;margin:0 auto}
+  .demo{background:var(--navy);color:var(--amar);font-size:12px;text-align:center;padding:5px;border-radius:8px;margin-bottom:12px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .top h1{font-size:22px;font-weight:800}
+  .fecha{font-size:13px;color:var(--gris);margin-bottom:14px}
+  .bloque{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 10px 28px rgba(11,31,92,.06)}
+  .paso{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--azul);margin-bottom:6px}
+  h2{font-size:19px;font-weight:800;margin-bottom:10px}
+  .sub{font-size:13px;color:var(--gris)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid div{background:var(--bg);border-radius:12px;padding:10px}
+  .grid strong{display:block;font-size:22px;font-weight:800}
+  .grid small{font-size:12px;color:var(--gris)}
+  .pos{color:var(--good)} .neg{color:var(--bad)} .war{color:var(--warn)}
+  .embudo .e{display:flex;align-items:center;gap:10px;margin:7px 0}
+  .embudo .e span{flex:0 0 108px;font-size:13px;font-weight:600}
+  .embudo .e i{display:block;height:24px;border-radius:7px;background:var(--azul);color:#fff;font-style:normal;font-size:12px;font-weight:700;padding:4px 8px;white-space:nowrap}
+  .embudo .e em{font-style:normal;font-size:12px;color:var(--gris)}
+  .cruce{display:flex;align-items:stretch;gap:4px;margin:6px 0 10px}
+  .cruce div{flex:1;background:var(--bg);border-radius:10px;padding:8px 4px;text-align:center}
+  .cruce b{display:block;font-size:17px;font-weight:800}
+  .cruce small{font-size:10.5px;color:var(--gris)}
+  .cruce .fl{flex:0 0 12px;background:none;padding:0;align-self:center;color:var(--gris);font-weight:800}
+  .kpi{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px;margin-top:6px}
+  .kpi b{font-size:22px;color:var(--amar)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th{font-size:11px;color:var(--gris);text-align:right;font-weight:700;padding:6px 4px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}
+  .check{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-top:1px solid var(--line);cursor:pointer}
+  .check:first-of-type{border-top:0}
+  .box{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;margin-top:1px}
+  .check.hecho .box{background:var(--good);border-color:var(--good)}
+  .check.hecho .t{text-decoration:line-through;color:var(--gris)}
+  .t{font-size:15px;font-weight:700}
+  .d{font-size:12.5px;color:var(--gris);margin-top:2px}
+  .ir{margin-left:auto;font-size:12px;font-weight:700;color:var(--azul);white-space:nowrap;padding-top:3px}
+  .progreso{font-size:13px;font-weight:600;color:var(--gris);margin-bottom:2px}
+  .alerta{background:#fdecea;border:1px solid #f5c2bc;color:var(--bad);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:8px;line-height:1.4}
+  .insight{background:#fffbe0;border:1px solid #f2e08a;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin-top:8px}
+  .fin{text-align:center;padding:18px;border-radius:18px;border:2px dashed var(--line);font-size:16px;font-weight:700;color:var(--gris)}
+  .fin.ok{border-color:var(--good);color:var(--good);background:#eaf6ef}
+  .nota{font-size:12.5px;color:var(--gris);background:#fff;border:1px dashed var(--azul);border-radius:12px;padding:10px 12px;margin-top:16px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="demo">Dummy · cifras de ejemplo (ocupación y conflictos basados en datos reales) · toca las casillas</div>
+<div class="top"><h1>🏢 Anaxágoras · Mi día</h1></div>
+<p class="fecha">Martes 3 de noviembre · últimas 24 h y mes en curso</p>
+
+<section class="bloque">
+  <p class="paso">1 · Cómo vamos hoy</p>
+  <h2>📊 Últimas 24 horas</h2>
+  <div class="grid">
+    <div><small>Leads nuevos</small><strong>7</strong><small class="pos">▲ 2 vs ayer</small></div>
+    <div><small>Cotizaciones enviadas</small><strong>5</strong><small>bot 4 · Alexis 1</small></div>
+    <div><small>Sin respuesta humana</small><strong class="neg">2</strong><small>piden hablar con alguien</small></div>
+    <div><small>Reservas nuevas</small><strong class="pos">1</strong><small>PB-02 · 3 noches</small></div>
+  </div>
+</section>
+
+<section class="bloque">
+  <p class="paso">2 · Ocupación</p>
+  <h2>🛏️ Noviembre por departamento</h2>
+  <div class="embudo">
+    <div class="e"><span>PB-01</span><i style="width:83%">83%</i></div>
+    <div class="e"><span>PB-02</span><i style="width:77%">77%</i></div>
+    <div class="e"><span>PB-03</span><i style="width:70%">70%</i></div>
+    <div class="e"><span>PB-04</span><i style="width:13%;background:var(--bad)">13%</i><em>casi vacío</em></div>
+    <div class="e"><span>2DO-24</span><i style="width:20%;background:var(--warn)">20%</i></div>
+    <div class="e"><span>Lofts</span><i style="width:61%">61%</i></div>
+  </div>
+  <div class="insight">💡 <b>Lectura rápida:</b> ocupación general 61%. PB-04 y 2DO-24 casi no se venden: conviene un anuncio solo para esos dos o una tarifa de noches entre semana.</div>
+</section>
+
+<section class="bloque">
+  <p class="paso">3 · El cruce: dinero → reservas</p>
+  <h2>💰 Noviembre (mes en curso)</h2>
+  <div class="cruce">
+    <div><b>$1,850</b><small>invertido<br>en anuncios</small></div><div class="fl">›</div>
+    <div><b>64</b><small>leads</small></div><div class="fl">›</div>
+    <div><b>29</b><small>cotizados</small></div><div class="fl">›</div>
+    <div><b>6</b><small>reservas</small></div>
+  </div>
+  <div class="kpi"><span>Costo por reserva</span><b>$308</b></div>
+  <table>
+    <tr><th>Origen</th><th>Leads</th><th>Reservas</th><th>Ingreso</th></tr>
+    <tr><td>Anuncio Lofts</td><td>38</td><td>4</td><td class="pos">$14,200</td></tr>
+    <tr><td>Anuncio general</td><td>18</td><td>1</td><td>$3,900</td></tr>
+    <tr><td>Orgánico / referidos</td><td>8</td><td>1</td><td>$5,000</td></tr>
+  </table>
+  <div class="alerta">⚠️ Token de Meta de crmanax vencido: el gasto se está leyendo con el token personal. Renovarlo.</div>
+</section>
+
+<section class="bloque">
+  <p class="paso">4 · Lo que requiere de ti hoy</p>
+  <h2>✅ Checklist</h2>
+  <p class="progreso" id="prog">0 de 5 hechas</p>
+  <div class="check" onclick="t(this)"><div class="box">✓</div><div><p class="t">Revisión diaria de conversaciones</p><p class="d">5 conversaciones · 2 piden persona</p></div><span class="ir">Abrir ›</span></div>
+  <div class="check" onclick="t(this)"><div class="box">✓</div><div><p class="t">Resolver 2 conflictos Excel ↔ Airbnb</p><p class="d">PB-01 5→9 dic · PB-03 8→12 dic</p></div><span class="ir">Ver ›</span></div>
+  <div class="check" onclick="t(this)"><div class="box">✓</div><div><p class="t">Confirmar 1 depósito recibido</p><p class="d">$649 · reserva PB-02</p></div><span class="ir">Ver ›</span></div>
+  <div class="check" onclick="t(this)"><div class="box">✓</div><div><p class="t">Check-ins de hoy (2)</p><p class="d">PB-02 3 pm · Loft 4 · 6 pm</p></div><span class="ir">Ver ›</span></div>
+  <div class="check" onclick="t(this)"><div class="box">✓</div><div><p class="t">Leads cotizados sin respuesta (+48 h)</p><p class="d">4 · el bot les manda seguimiento</p></div><span class="ir">Ver ›</span></div>
+</section>
+
+<section class="bloque">
+  <p class="paso">5 · Salud del sistema</p>
+  <h2>🩺 Bot y disponibilidad</h2>
+  <table>
+    <tr><td>Última sincronización Excel + Airbnb</td><td class="pos"><b>hace 22 min</b></td></tr>
+    <tr><td>Calendarios de Airbnb leídos</td><td class="pos"><b>12 / 12</b></td></tr>
+    <tr><td>Errores del bot (24 h)</td><td class="pos"><b>0</b></td></tr>
+    <tr><td>Avisos a Alexis no entregados</td><td class="war"><b>1</b> fuera de ventana</td></tr>
+  </table>
+</section>
+
+<div class="fin" id="fin">Te faltan 5 cosas para cerrar el día</div>
+
+<div class="nota"><b>Cómo funcionaría:</b> pestaña nueva "Mi día" en el CRM (lo demás igual). El cruce liga el gasto de Meta por campaña con los leads y reservas del CRM; la ocupación sale del Excel + calendarios de Airbnb; las casillas se palomean solas al hacer cada cosa. La lectura rápida (💡) la genera el sistema con reglas simples, no inventa datos.</div>
+
+<script>
+function t(el){el.classList.toggle('hecho');const n=document.querySelectorAll('.check.hecho').length,tot=document.querySelectorAll('.check').length;document.getElementById('prog').textContent=n+' de '+tot+' hechas';const f=document.getElementById('fin');if(n===tot){f.textContent='Día completo ✅';f.classList.add('ok')}else{f.textContent='Te faltan '+(tot-n)+' cosas para cerrar el día';f.classList.remove('ok')}}
+</script>
+</body>
+</html>
