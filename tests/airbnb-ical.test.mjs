@@ -14,15 +14,19 @@ const fakeUrl = 'https://www.airbnb.mx/calendar/ical/000.ics?t=FAKE_SECRET'
 const response = text => new Response(text, { headers: { 'content-type': 'text/calendar' } })
 
 test('iCal reserva y bloqueo DATE: fechas exclusivas, sin datos privados ni UID', () => {
-  const rows = ical.parseIcal(calendar(event('20261101', '20261104'), event('20261105', '20261107', 'Airbnb (Not available)')), now)
-  assert.deepEqual(rows, [block('2026-11-01', '2026-11-04'), block('2026-11-05', '2026-11-07')])
+  const rows = ical.parseIcal(calendar(event('20261101', '20261104'), event('20261105', '20261107', 'Airbnb (Not available)'), event('20261107', '20261108', 'private-other')), now)
+  assert.deepEqual(rows, [
+    { ...block('2026-11-01', '2026-11-04'), tipo_airbnb: 'reservada' },
+    { ...block('2026-11-05', '2026-11-07'), tipo_airbnb: 'bloqueo' },
+    { ...block('2026-11-07', '2026-11-08'), tipo_airbnb: 'bloqueo' },
+  ])
   assert.doesNotMatch(JSON.stringify(rows), /private|1234|Reserved|SUMMARY/)
   assert.equal(ocupacionesEnDia(rows.map(r => ({ ...r, origen: 'airbnb_ical' })), '2026-11-04').length, 0)
 })
 
 test('iCal horizonte de 12 meses: omite futuros y pasados, recorta los que cruzan', () => {
   assert.deepEqual(ical.parseIcal(calendar(event('20271031', '20271103'), event('20261001', '20261003'), event('20270727', '20271031'), event('20271030', '20271103')), now), [])
-  assert.deepEqual(ical.parseIcal(calendar(event('20261029', '20261102')), now), [block('2026-10-31', '2026-11-02')])
+  assert.deepEqual(ical.parseIcal(calendar(event('20261029', '20261102')), now), [{ ...block('2026-10-31', '2026-11-02'), tipo_airbnb: 'reservada' }])
 })
 
 test('iCal valida calendario completo/fechas y no vacía ante formato no soportado', () => {
@@ -52,7 +56,7 @@ test('fallo de un feed conserva sus bloqueos; otro loft se actualiza y vacío v�
     async replace(id, rows) { store.set(id, rows) },
   }, now, async url => { if (url === 'caido') throw new Error(fakeUrl); return response(url === 'vacio' ? calendar() : calendar(event('20261105', '20261106'))) })
   assert.equal(store.get('uno'), old)
-  assert.deepEqual(store.get('dos'), [block('2026-11-05', '2026-11-06')])
+  assert.deepEqual(store.get('dos'), [{ ...block('2026-11-05', '2026-11-06'), tipo_airbnb: 'reservada' }])
   assert.deepEqual(store.get('tres'), [])
   assert.equal(result.errores.length, 1); assert.doesNotMatch(JSON.stringify(result), /FAKE_SECRET/)
 })

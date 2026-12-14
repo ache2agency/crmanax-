@@ -15,7 +15,7 @@ export type ParsedReservaExcel = {
 }
 
 export function normalizarDepto(depto: unknown): string | null
-export function excelDateToISO(value: unknown): string | null
+export function excelDateToISO(value: unknown, date1904?: boolean): string | null
 export function parseReservasExcel(
   buffer: Buffer,
   lofts?: { id: string; nombre: string }[]

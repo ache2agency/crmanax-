@@ -30,7 +30,7 @@ export async function actualizarMonitorReservas(sync?: { excelOk: boolean; lofts
     // Paginar: Supabase limita a 1,000 filas por respuesta.
     const reservas = []
     for (let offset = 0; ; offset += 1000) {
-      const { data, error } = await db.from('reservas').select('id, loft_id, origen, fecha_checkin, fecha_checkout').in('origen', ['excel', 'airbnb_ical']).lt('fecha_checkin', limite).gt('fecha_checkout', hoy).order('id').range(offset, offset + 999)
+      const { data, error } = await db.from('reservas').select('id, loft_id, origen, fecha_checkin, fecha_checkout, tipo_airbnb').in('origen', ['excel', 'airbnb_ical']).lte('fecha_checkin', limite).gte('fecha_checkout', hoy).order('id').range(offset, offset + 999)
       if (error) throw new Error('No se pudieron leer reservas para detectar conflictos')
       reservas.push(...(data || []))
       if ((data || []).length < 1000) break
