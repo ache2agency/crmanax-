@@ -1,6 +1,6 @@
 "use client";
 
-import { fuenteVieja } from "@/lib/reservas/conflictos";
+import { ACCION_CONFLICTO, fuenteVieja, nochesDelAviso } from "@/lib/reservas/conflictos";
 
 function hace(fecha, now) {
   if (!fecha) return "sin éxito conocido";
@@ -20,6 +20,8 @@ export default function EstadoDisponibilidad({ monitor, now }) {
   const amarillos = (monitor?.conflictos || []).filter(c => c.tipo === "solo_airbnb");
   const nombre = id => lofts.find(l => l.id === id)?.nombre || "Loft";
   const lista = rows => <ul>{rows.map(c => <li key={c.id}>{nombre(c.loft_id)}: {c.fecha_inicio} → {c.fecha_fin} · {c.detalle}</li>)}</ul>;
+  const detalleAirbnb = detalle => detalle === "Verificar preparación o registrar reserva en Excel"
+    ? `Evento de Airbnb con tipo pendiente. ${ACCION_CONFLICTO.solo_airbnb}` : detalle;
   return <div style={{ padding: "10px 16px", fontSize: 12, borderBottom: "1px solid #e5e7eb", maxHeight: 250, overflowY: "auto", flexShrink: 0 }}>
     <div style={{ color: vieja ? "#991b1b" : "#374151", background: vieja ? "#fef2f2" : "transparent", padding: 6 }} role={vieja ? "alert" : undefined}>
       Excel actualizado {hace(excel?.ultimo_exito_at, now)} · Airbnb {hace(fechas.length === feeds.length ? fechas[0] : null, now)}
@@ -27,6 +29,9 @@ export default function EstadoDisponibilidad({ monitor, now }) {
       {vieja && <strong>⚠️ Datos sin actualizar en más de 2 h o sin éxito conocido. Confirmar con el asesor.{viejos.length > 0 ? ` Airbnb: ${viejos.map(f => f.nombre).join(", ")}.` : ""}</strong>}
     </div>
     {rojos.length > 0 && <div style={{ color: "#991b1b" }}><strong>⚠️ {rojos.length} conflictos</strong>{lista(rojos)}<div>Fechas de salida exclusivas. Los bordes rojos marcan días afectados.</div></div>}
-    {amarillos.length > 0 && <details style={{ color: "#92400e", marginTop: 8 }}><summary>{amarillos.length} bloqueos solo en Airbnb (informativo)</summary>{lista(amarillos)}</details>}
+    {amarillos.length > 0 && <details style={{ color: "#92400e", marginTop: 8 }}><summary>{amarillos.length} {amarillos.length === 1 ? "aviso" : "avisos"} solo en Airbnb (informativo)</summary>
+      <ul>{amarillos.map(c => <li key={c.id}>
+        {nombre(c.loft_id)}: {c.fecha_inicio} → {c.fecha_fin} · {nochesDelAviso(c.fecha_inicio, c.fecha_fin)}. {detalleAirbnb(c.detalle)}
+      </li>)}</ul></details>}
   </div>;
 }

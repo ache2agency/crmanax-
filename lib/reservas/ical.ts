@@ -1,5 +1,7 @@
 // Este módulo nunca conserva UID, SUMMARY, DESCRIPTION ni URL del feed.
 export type Bloqueo = { fecha_checkin: string; fecha_checkout: string }
+export type TipoEventoAirbnb = 'reservada' | 'bloqueo'
+export type EventoAirbnb = Bloqueo & { tipo_airbnb: TipoEventoAirbnb }
 export type Ocupacion = Bloqueo & { loft_id: string; origen?: string }
 export type AvisoAirbnb = Bloqueo & { loft: string }
 
@@ -29,16 +31,18 @@ function fechaDate(value: string) {
   return iso
 }
 
-export function parseIcal(text: string, now = new Date()): Bloqueo[] {
+export function parseIcal(text: string, now = new Date()): EventoAirbnb[] {
   const lines = text.replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '').trim().split('\n')
   if (lines[0] !== 'BEGIN:VCALENDAR' || lines.at(-1) !== 'END:VCALENDAR') throw new Error('Calendario iCal incompleto')
   const { hoy, limite } = ventanaIcal(now)
-  const rows: Bloqueo[] = []
+  const rows: EventoAirbnb[] = []
+  let tipoAirbnb: TipoEventoAirbnb = 'bloqueo'
   let event: Record<string, string> | null = null
   for (const line of lines) {
     if (line === 'BEGIN:VEVENT') {
       if (event) throw new Error('VEVENT inválido')
       event = {}
+      tipoAirbnb = 'bloqueo'
     } else if (line === 'END:VEVENT') {
       if (!event) throw new Error('VEVENT inválido')
       if (event.RRULE || event.RDATE || event.EXDATE || event.RECURRENCE_ID) throw new Error('Recurrencia iCal no soportada')
@@ -46,11 +50,14 @@ export function parseIcal(text: string, now = new Date()): Bloqueo[] {
       const end = fechaDate(event.DTEND || '')
       if (end <= start) throw new Error('Intervalo iCal inválido')
       // DTEND es exclusivo. Recortar al horizonte evita bloquear fuera de 12 meses.
-      if (!esColaVentana(start, end, now) && end > hoy && start < limite) rows.push({ fecha_checkin: start < hoy ? hoy : start, fecha_checkout: end > limite ? limite : end })
+      if (!esColaVentana(start, end, now) && end > hoy && start < limite) rows.push({ fecha_checkin: start < hoy ? hoy : start, fecha_checkout: end > limite ? limite : end, tipo_airbnb: tipoAirbnb })
       event = null
     } else if (event) {
       const colon = line.indexOf(':')
       const property = line.slice(0, colon).split(';')[0].replace(/-/g, '_')
+      if (property === 'SUMMARY' && colon >= 0) {
+        tipoAirbnb = line.slice(colon + 1).trim().toLowerCase() === 'reserved' ? 'reservada' : 'bloqueo'
+      }
       if (['DTSTART', 'DTEND', 'RRULE', 'RDATE', 'EXDATE', 'RECURRENCE_ID'].includes(property)) {
         if (colon < 0 || event[property]) throw new Error('Propiedad iCal inválida')
         event[property] = line.slice(colon + 1)
@@ -78,7 +85,7 @@ export function leerFeeds(raw: string | undefined): Record<string, string> {
   return result
 }
 
-export async function descargarIcal(url: string, now = new Date(), fetcher: typeof fetch = fetch): Promise<Bloqueo[]> {
+export async function descargarIcal(url: string, now = new Date(), fetcher: typeof fetch = fetch): Promise<EventoAirbnb[]> {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const response = await fetcher(url, {
@@ -119,7 +126,7 @@ export function diasExcelLibresEnAirbnb(excel: Bloqueo[], airbnb: Bloqueo[], now
 }
 
 export type IcalStore = {
-  replace: (loftId: string, rows: Bloqueo[]) => Promise<void>
+  replace: (loftId: string, rows: EventoAirbnb[]) => Promise<void>
 }
 
 export async function sincronizarFeeds(feeds: Record<string, string>, lofts: { id: string; nombre: string }[], excel: Ocupacion[], store: IcalStore, now = new Date(), fetcher: typeof fetch = fetch) {
