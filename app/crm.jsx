@@ -10,6 +10,7 @@ import LeadDetailModal from "@/components/crm/LeadDetailModal";
 import NewAppointmentModal from "@/components/crm/NewAppointmentModal";
 import NewLeadModal from "@/components/crm/NewLeadModal";
 import { conversacionDelLead, conversacionesConPendientes } from "@/lib/whatsapp/iniciar";
+import { cargarTodo, masRecientesPrimero } from "@/lib/cargar-todo";
 const supabase = createClient();
 
 const STAGES = [
@@ -599,14 +600,13 @@ export default function CRM() {
 
   const fetchLeads = async (userId, admin) => {
     setLoading(true);
-    let query = supabase.from("leads").select("*").order("created_at", { ascending: false });
-    // Vendedores solo ven sus leads asignados
-    if (!admin) {
-      query = query.eq("asignado_a", userId);
-    }
-    const { data, error } = await query;
+    const { data, error } = await cargarTodo(() => {
+      const query = supabase.from("leads").select("*");
+      // Vendedores solo ven sus leads asignados
+      return admin ? query : query.eq("asignado_a", userId);
+    });
     if (error) showToast("Error cargando leads", "error");
-    else setLeads(data || []);
+    else setLeads(masRecientesPrimero(data, "created_at"));
     setLoading(false);
   };
 
@@ -631,15 +631,13 @@ export default function CRM() {
 
   const fetchWhatsConvs = async () => {
     setConvsLoading(true);
-    let { data, error } = await supabase
+    let { data, error } = await cargarTodo(() => supabase
       .from("whatsapp_conversaciones")
-      .select("id, whatsapp, lead_id, estado, ultimo_mensaje_at, modo_humano, tomado_por, fase, visto_at")
-      .order("ultimo_mensaje_at", { ascending: false });
+      .select("id, whatsapp, lead_id, estado, ultimo_mensaje_at, modo_humano, tomado_por, fase, visto_at"));
     if (error) {
-      const fallback = await supabase
+      const fallback = await cargarTodo(() => supabase
         .from("whatsapp_conversaciones")
-        .select("id, whatsapp, lead_id, estado, ultimo_mensaje_at")
-        .order("ultimo_mensaje_at", { ascending: false });
+        .select("id, whatsapp, lead_id, estado, ultimo_mensaje_at"));
       if (fallback.error) {
         showToast("Error cargando conversaciones de WhatsApp", "error");
         setConvsLoading(false);
@@ -647,11 +645,12 @@ export default function CRM() {
       }
       data = fallback.data;
     }
-    setWhatsConvs(data || []);
+    const convs = masRecientesPrimero(data, "ultimo_mensaje_at");
+    setWhatsConvs(convs);
     setConvsLoaded(true);
     setConvsLoading(false);
-    fetchUltimosUsuarioMensajes(data || []);
-    return data || [];
+    fetchUltimosUsuarioMensajes(convs);
+    return convs;
   };
 
   // Se usa para la ventana de servicio de 24h de WhatsApp, que corre desde el

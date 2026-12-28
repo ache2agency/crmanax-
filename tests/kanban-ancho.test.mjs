@@ -50,6 +50,7 @@ export function crmTree(view = 'kanban', source = crmSource) {
     react: { useState: v => [v, () => {}], useEffect: () => {}, useRef: v => ({ current: v }), useMemo: fn => fn() },
     '@/utils/supabase/client': { createClient: () => ({}) },
     '@/lib/whatsapp/iniciar': { conversacionDelLead: () => null },
+    '@/lib/cargar-todo': {},
   }
   for (const match of source.matchAll(/import (\w+) from "(@\/components\/crm\/[^"\n]+)"/g)) {
     mocks[match[2]] = { default: () => runtime.jsx('div', { 'data-panel': match[1] }) }
